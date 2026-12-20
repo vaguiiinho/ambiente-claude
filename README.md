@@ -1,10 +1,22 @@
-Guia de Uso: Orquestração de Subagentes (Claude Code)Este guia explica como estruturar, configurar e utilizar o fluxo otimizado de subagentes em novos projetos usando o Claude Code.1. Estrutura de Pastas do ProjetoPara habilitar a arquitetura de subagentes no seu repositório, adicione os arquivos na raiz conforme a estrutura abaixo:meu-projeto/
+# Guia de Uso: Orquestração de Subagentes (Claude Code)
+
+Este guia explica como estruturar, configurar e utilizar o fluxo otimizado de subagentes em novos projetos usando o Claude Code.
+
+## 1. Estrutura de Pastas do Projeto
+
+Para habilitar a arquitetura de subagentes no seu repositório, adicione os arquivos na raiz conforme a estrutura abaixo:
+
+```
+meu-projeto/
 ├── .claude/
 │   ├── agents/
 │   │   ├── planner.md         # Planejamento estratégico de alto nível
+│   │   ├── architect.md       # Arquitetura (DDD, VOs, contratos, schema)
 │   │   ├── ui-designer.md     # Diretrizes de UI/UX e Design System
 │   │   ├── frontend-dev.md    # Desenvolvedor Frontend (App Router, SC/CC)
 │   │   ├── backend-dev.md     # Desenvolvedor Backend (DDD, Casos de Uso, APIs)
+│   │   ├── devops.md          # CI/CD, Docker e deploy na VPS
+│   │   ├── stack-upgrader.md  # Atualização de dependências (sob demanda)
 │   │   ├── tester.md          # QA e execução de testes (Unit/Integration)
 │   │   └── reviewer.md        # Revisão de código em modo leitura
 │   └── commands/
@@ -14,16 +26,96 @@ Guia de Uso: Orquestração de Subagentes (Claude Code)Este guia explica como es
 │   └── memories/              # Memórias do projeto geradas no onboarding (versionadas)
 ├── docs/
 │   ├── adr/                   # Decisões de Arquitetura (ADRs)
+│   ├── design/                # Design System e specs visuais
 │   ├── specs/                 # Especificações funcionais e técnicas
 │   └── runs/                  # Logs e relatórios de execução dos subagentes
 └── CLAUDE.md                  # Instruções globais e diretrizes do projeto
-2. Configuração InicialPasso 1: Copiar os ArquivosAdicione o CLAUDE.md na raiz do repositório.Copie os papéis dos subagentes para a pasta .claude/agents/.Copie o arquivo do orquestrador para .claude/commands/feature.md.Passo 2: Ajustar Comandos de VerificaçãoAbra o arquivo CLAUDE.md e atualize a seção 6. Comandos Utilitários de Verificação com os scripts reais do seu projeto:# Exemplo para Node.js / TypeScript
+```
+
+> Todo arquivo em `.claude/agents/` precisa começar com o frontmatter YAML (`name`, `description`, `tools`, `model`); sem ele, o Claude Code não registra o subagente.
+
+## 2. Configuração Inicial
+
+### Passo 1: Copiar os Arquivos
+
+1. Adicione o `CLAUDE.md` na raiz do repositório.
+2. Copie os papéis dos subagentes para a pasta `.claude/agents/`.
+3. Copie o arquivo do orquestrador para `.claude/commands/feature.md`.
+
+### Passo 2: Ajustar Comandos de Verificação
+
+Abra o arquivo `CLAUDE.md` e atualize a seção **6. Comandos Utilitários de Verificação** com os scripts reais do seu projeto:
+
+```bash
+# Exemplo para Node.js / TypeScript
 npm run test
 npm run typecheck
 npm run lint
-3. Como Executar Tarefas no Claude CodeA. Fluxo Enxuto (Lightweight)Indicado para: Correções de bugs, pequenas alterações de estilo ou ajustes em componentes existentes.Peça a alteração diretamente no terminal. O Claude Code acionará apenas as etapas essenciais:claude "Corrige a validação do campo de e-mail no formulário de login e atualiza os testes afetados."
-B. Fluxo Completo (Full Feature)Indicado para: Novas funcionalidades transversais, regras de negócio complexas ou refatorações estruturais.Chame o comando do orquestrador passando a especificação da tarefa:claude "Execute o fluxo /feature para criar a funcionalidade descrita em docs/specs/pix-payment.md"
-4. Regras do Fluxo e Boas PráticasSeleção Automática do CaminhoTipo de TarefaSequência de AgentesCompletoPlanner $\rightarrow$ UI Designer (se houver novas telas) $\rightarrow$ Dev $\rightarrow$ Tester $\rightarrow$ ReviewerEnxutoDev $\rightarrow$ Tester $\rightarrow$ Reviewer (rodada única)Formato de Handoff entre AgentesPara economizar tokens e tempo, as respostas dos agentes entre as etapas contêm apenas:Resumo: Descrição direta das mudanças.Arquivos: Lista de arquivos modificados.Testes: Resultado das suítes executadas (PASS / FAIL).Bloqueadores: Impedimentos ou dúvidas críticas.Critérios de Rework na Revisão🔴 Bloqueadores (Itens Vermelhos): Falhas de segurança, quebra de arquitetura ou testes falhando. Exigem correção imediata.🟡 Sugestões (Itens Amarelos): Apontamentos cosméticos ou refatorações opcionais. São aceitos, registrados em docs/runs/ como follow-up e o fluxo prossegue.5. Exemplo de Ciclo de TrabalhoCrie a especificação técnica em docs/specs/nova-feature.md.Execute o comando do orquestrador via CLI.Acompanhe a execução dos subagentes no terminal.Confira o relatório gerado em docs/runs/nova-feature-run.md e finalize o commit.
+```
+
+### Passo 3: CI/CD (opcional)
+
+`templates/ci-cd/` traz GitHub Actions, Dependabot, Dockerfiles e o deploy na VPS via Docker Hub. Para copiar sem sobrescrever o que já existe:
+
+```bash
+cp -rn templates/ci-cd/. /caminho/do/meu-projeto/
+```
+
+Depois siga `deploy/vps/README.md` (secrets, `.env` da VPS e como ligar o deploy).
+
+## 3. Como Executar Tarefas no Claude Code
+
+### A. Fluxo Enxuto (Lightweight)
+
+**Indicado para:** correções de bugs, pequenas alterações de estilo ou ajustes em componentes existentes.
+
+Peça a alteração diretamente no terminal. O Claude Code acionará apenas as etapas essenciais:
+
+```bash
+claude "Corrige a validação do campo de e-mail no formulário de login e atualiza os testes afetados."
+```
+
+### B. Fluxo Completo (Full Feature)
+
+**Indicado para:** novas funcionalidades transversais, regras de negócio complexas ou refatorações estruturais.
+
+Chame o comando do orquestrador passando a especificação da tarefa:
+
+```bash
+claude "Execute o fluxo /feature para criar a funcionalidade descrita em docs/specs/pix-payment.md"
+```
+
+## 4. Regras do Fluxo e Boas Práticas
+
+### Seleção Automática do Caminho
+
+| Tipo de Tarefa | Sequência de Agentes |
+|---|---|
+| **Completo** | Planner → Architect → UI Designer (se houver novas telas) → Dev → DevOps (se mudar env, Docker ou CI) → Tester → Reviewer |
+| **Enxuto** | Dev → Tester → Reviewer (rodada única) |
+| **Só infraestrutura** | DevOps → Reviewer |
+| **Só dependências** | Stack Upgrader → Reviewer |
+
+### Formato de Handoff entre Agentes
+
+Para economizar tokens e tempo, as respostas dos agentes entre as etapas contêm apenas:
+
+- **Resumo:** descrição direta das mudanças.
+- **Arquivos:** lista de arquivos modificados.
+- **Testes:** resultado das suítes executadas (PASS / FAIL).
+- **Bloqueadores:** impedimentos ou dúvidas críticas.
+
+### Critérios de Rework na Revisão
+
+- 🔴 **Bloqueadores (Itens Vermelhos):** falhas de segurança, quebra de arquitetura ou testes falhando. Exigem correção imediata.
+- 🟡 **Sugestões (Itens Amarelos):** apontamentos cosméticos ou refatorações opcionais. São aceitos, registrados em `docs/runs/` como follow-up e o fluxo prossegue.
+
+## 5. Exemplo de Ciclo de Trabalho
+
+1. Crie a especificação técnica em `docs/specs/nova-feature.md`.
+2. Execute o comando do orquestrador via CLI.
+3. Acompanhe a execução dos subagentes no terminal.
+4. Confira o relatório gerado em `docs/runs/nova-feature-run.md` e finalize o commit.
 
 ## 6. Ferramentas de Apoio: Serena e claude-mem
 

@@ -1,0 +1,75 @@
+# Compose de produção. Enviado pelo CD e aplicado por deploy.sh; o .env fica SÓ na VPS.
+# APP_NAME, DOCKER_NAMESPACE e APP_VERSION são gravadas no .env pelo deploy.sh.
+#
+# Depois do primeiro deploy, NÃO mude APP_NAME: o volume do banco leva esse nome e o Postgres subiria vazio.
+# Nunca rode `docker compose down -v`: o `-v` apaga o volume do banco.
+name: ${APP_NAME:?defina APP_NAME}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql # a partir do 18 o volume é montado aqui, não em .../data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [private]
+
+  api:
+    image: ${DOCKER_NAMESPACE:?}/${APP_NAME}-api:${APP_VERSION:?}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: [.env]
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      # Use só letras e números na senha, ou codifique-a para URL.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      HEALTH_PATH: ${API_HEALTH_PATH:-/health}
+    healthcheck: &healthcheck
+      test: ["CMD", "node", "-e", "fetch(`http://127.0.0.1:$${process.env.PORT}$${process.env.HEALTH_PATH}`).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      private: {}
+      proxy:
+        aliases: ["${APP_NAME}-api"]
+
+  web:
+    image: ${DOCKER_NAMESPACE:?}/${APP_NAME}-web:${APP_VERSION:?}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_URL: http://api:3001
+      HEALTH_PATH: ${WEB_HEALTH_PATH:-/}
+    healthcheck: *healthcheck
+    networks:
+      private: {}
+      proxy:
+        aliases: ["${APP_NAME}-web"]
+
+networks:
+  private:
+  # Rede do nginx/Traefik que já roda na VPS. Crie uma vez: docker network create projects-deploy-proxy
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-projects-deploy-proxy}
+
+volumes:
+  postgres_data:
+    name: ${APP_NAME}-postgres-data

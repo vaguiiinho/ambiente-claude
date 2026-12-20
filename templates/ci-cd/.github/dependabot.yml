@@ -1,0 +1,25 @@
+# Mantém bibliotecas, imagens base e actions atualizadas por PR (que passa pelo ci.yml).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/api, /web]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # evita adotar uma versão recém-publicada (e possivelmente comprometida)
+    groups:
+      minor-e-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/api, /web]
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

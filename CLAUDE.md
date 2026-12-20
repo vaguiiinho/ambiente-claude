@@ -32,6 +32,22 @@ Client Components Localizados: Utilize 'use client' apenas na folha da árvore d
 
 Chamadas de API e Segurança: Centralize o acesso a dados externos em módulos server-only e utilize Server Actions validadas para mutações. A autorização principal deve ocorrer no backend/servidor.
 
+Stack Atualizada e Recursos Nativos
+
+Use a última versão estável e compatível de cada biblioteca. A tag latest do npm pode apontar para RC/beta: confira dist-tags e peerDependencies antes de instalar.
+
+Não introduza APIs, classes ou pacotes depreciados. Na dúvida, consulte a documentação da versão instalada, não a memória.
+
+Esgote os recursos do framework, da plataforma e das dependências já instaladas antes de criar algo do zero. Isso não autoriza framework em domain ou application.
+
+Interface
+
+Telas responsivas (mobile-first, de 360px a desktop), modernas e futuristas, com gradientes definidos como tokens do Design System, contraste WCAG AA e respeito a prefers-reduced-motion.
+
+CI/CD
+
+Nada é publicado sem lint, typecheck e testes passando. Secrets ficam só no GitHub Actions e no .env da VPS.
+
 3. Orquestração de Subagentes e Workflows
 
 Para otimizar o consumo de tokens e tempo de execução, utilize o fluxo adequado ao tamanho da tarefa:
@@ -58,9 +74,17 @@ UI Designer (se houver UI nova): Definição de layout, estados de tela e acessi
 
 Dev (Frontend/Backend): Implementação iterativa orientada por testes.
 
+DevOps (se houver mudança de env, Docker, CI ou deploy): Pipeline, imagens e publicação.
+
 Tester: Garantia de cobertura unitária/integração e validação de regressões.
 
 Reviewer: Auditoria estrita em modo leitura.
+
+C. Agentes sob Demanda
+
+devops: tarefas só de pipeline, Docker ou deploy, sem passar pelo fluxo completo.
+
+stack-upgrader: atualização de dependências, migração de majors e remoção de APIs depreciadas, sempre separada de features.
 
 4. Regras de Handoff e Revisão (Anti-Looping)
 
@@ -88,6 +112,8 @@ Fallback de Modelos: Se o modelo primário configurado (opus/sonnet) estiver ind
 docs/specs/: Especificações de produto e técnicas (o que fazer).
 
 docs/adr/: Decisões de Arquitetura (o porquê de escolhas estruturais duradouras).
+
+docs/design/: Design System e especificações visuais das telas.
 
 docs/runs/: Registro de execuções de tarefas complexas (quais agentes atuaram, divergências aceitas e estado final dos testes). Evite duplicar requisitos ou specs nos arquivos de run.
 
