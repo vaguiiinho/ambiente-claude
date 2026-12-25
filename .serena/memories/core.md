@@ -14,6 +14,7 @@ Repo = template/kit de orquestração de subagentes do Claude Code (pt-BR). Aind
 
 ## Invariantes
 - Arquivo de agente só é registrado pelo Claude Code se começar com frontmatter YAML (`name`, `description`, `tools`, `model`). Sem frontmatter o agente some silenciosamente da lista de subagentes.
+- Agente com `tools:` só enxerga MCP listado ali. `mcp__serena` está em architect, backend-dev, frontend-dev e stack-upgrader; fora do `reviewer` de propósito (Serena edita código).
 - Padrões obrigatórios repetidos em `CLAUDE.md`, `feature.md`, `architect.md`, `backend-dev.md`, `tester.md`, `reviewer.md`: ao alterar uma regra (VO, UniqueEntityId, Use Case Input/Output/execute, camadas), propagar em todos.
 
 ## Outras memórias

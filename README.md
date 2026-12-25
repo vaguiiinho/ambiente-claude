@@ -163,6 +163,8 @@ Ele gera memórias em `.serena/memories/` (`core`, `tech_stack`, `conventions`, 
 claude mcp list        # serena deve aparecer como ✔ Connected
 ```
 
+**Acesso dos agentes:** `architect`, `backend-dev`, `frontend-dev` e `stack-upgrader` têm `mcp__serena` em `tools:`. O nome precisa ser igual ao usado no `claude mcp add` (`serena`). O `reviewer` fica sem acesso porque o Serena também edita código.
+
 ### 6.2 claude-mem
 
 **Pré-requisitos (uma vez por máquina):** Node.js e [Bun](https://bun.sh). O worker do claude-mem **exige Bun** (usa `bun:sqlite`).
@@ -220,6 +222,15 @@ claude plugin list
 ```
 
 Se o marketplace não for encontrado, rode antes `claude plugin marketplace add anthropics/claude-plugins-official`. Para usar em todos os projetos da máquina, troque por `--scope user`.
+
+**Opcionais, para projetos com código:**
+
+| Plugin | Para que serve | Acrescentar em `tools:` | Agentes |
+|---|---|---|---|
+| **playwright** | Abrir a tela no navegador e conferir responsividade | `mcp__plugin_playwright_playwright` | `frontend-dev`, `tester` |
+| **context7** | Documentação da versão usada das bibliotecas (serviço externo: não envie código privado nem segredos) | `mcp__plugin_context7_context7` | `architect`, `backend-dev`, `frontend-dev`, `stack-upgrader` |
+
+Só instalar não basta: agente com lista `tools:` não enxerga ferramentas MCP fora dela. Confira o nome exato do servidor em `/mcp`.
 
 **Fora do kit de propósito:**
 

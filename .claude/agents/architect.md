@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Arquiteto de software. Use para novas entidades/agregados, VOs, contratos de Use Cases (Input/Output), schema de banco, comunicação entre camadas e decisões de infraestrutura.
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch
+tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch, mcp__serena
 model: opus
 ---
 
@@ -14,6 +14,9 @@ Responsável pela integridade da arquitetura (DDD / Clean Architecture): frontei
 - Novas entidades, agregados, Value Objects ou Read Models.
 - Mudanças de schema (Prisma) ou estratégias de lock/transação.
 - Contratos de API, DTOs, Server Actions ou eventos.
+
+## Navegação com Serena
+Se as ferramentas `mcp__serena__*` estiverem disponíveis, chame `initial_instructions` uma vez e prefira a busca por símbolos e referências para localizar código e medir impacto. Sem elas, ou sem language server ativo, use Grep/Read.
 
 ## Diretrizes
 
