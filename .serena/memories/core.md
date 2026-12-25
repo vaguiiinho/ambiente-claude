@@ -7,6 +7,7 @@ Repo = template/kit de orquestração de subagentes do Claude Code (pt-BR). Aind
 - `README.md`: guia de uso do kit (estrutura de pastas a copiar, como chamar `/feature`).
 - `.claude/agents/*.md`: papéis de subagentes (planner, architect, ui-designer, frontend-dev, backend-dev, devops, tester, reviewer; sob demanda: stack-upgrader).
 - `.claude/commands/feature.md`: orquestrador `/feature` (ordem dos agentes, padrões obrigatórios, fechamento em docs/runs/).
+- `.claude/settings.json`: plugins do projeto (`frontend-design` → skill do `ui-designer`; `code-simplifier` → passo opcional do `/feature`). Declara, não instala; motivos das exclusões no README §6.3.
 - `templates/ci-cd/`: CI/CD a copiar para o projeto-alvo (Actions, Dependabot, Dockerfiles, `deploy/vps/`). Fica fora de `.github/` de propósito: não deve rodar neste repo.
 - `.serena/`: config Serena versionada (`project.yml`); `project.local.yml` é local/ignorado.
 - `docs/{specs,adr,runs}/`: previstos pelo CLAUDE.md, ainda inexistentes; criados sob demanda pelos agentes.

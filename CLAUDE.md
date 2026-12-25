@@ -86,6 +86,8 @@ devops: tarefas só de pipeline, Docker ou deploy, sem passar pelo fluxo complet
 
 stack-upgrader: atualização de dependências, migração de majors e remoção de APIs depreciadas, sempre separada de features.
 
+code-simplifier (plugin): limpeza de código recém-alterado, a pedido ou no fluxo completo, sempre antes do tester. Não acionar no fluxo enxuto: roda em opus e custa mais que o ajuste.
+
 4. Regras de Handoff e Revisão (Anti-Looping)
 
 Handoffs Concisos: Em cada transição entre agentes, envie apenas:

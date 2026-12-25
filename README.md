@@ -9,6 +9,7 @@ Para habilitar a arquitetura de subagentes no seu repositório, adicione os arqu
 ```
 meu-projeto/
 ├── .claude/
+│   ├── settings.json          # Plugins do projeto (versionado)
 │   ├── agents/
 │   │   ├── planner.md         # Planejamento estratégico de alto nível
 │   │   ├── architect.md       # Arquitetura (DDD, VOs, contratos, schema)
@@ -41,6 +42,7 @@ meu-projeto/
 1. Adicione o `CLAUDE.md` na raiz do repositório.
 2. Copie os papéis dos subagentes para a pasta `.claude/agents/`.
 3. Copie o arquivo do orquestrador para `.claude/commands/feature.md`.
+4. Copie `.claude/settings.json`. Se o projeto já tiver um, acrescente só o bloco `enabledPlugins`. Depois instale os plugins (seção 6.3).
 
 ### Passo 2: Ajustar Comandos de Verificação
 
@@ -91,7 +93,7 @@ claude "Execute o fluxo /feature para criar a funcionalidade descrita em docs/sp
 
 | Tipo de Tarefa | Sequência de Agentes |
 |---|---|
-| **Completo** | Planner → Architect → UI Designer (se houver novas telas) → Dev → DevOps (se mudar env, Docker ou CI) → Tester → Reviewer |
+| **Completo** | Planner → Architect → UI Designer (se houver novas telas) → Dev → Code Simplifier (opcional) → DevOps (se mudar env, Docker ou CI) → Tester → Reviewer |
 | **Enxuto** | Dev → Tester → Reviewer (rodada única) |
 | **Só infraestrutura** | DevOps → Reviewer |
 | **Só dependências** | Stack Upgrader → Reviewer |
@@ -202,9 +204,32 @@ curl -s http://127.0.0.1:37700/api/health    # deve retornar "status":"ok"
 2. Veja se existe `~/.claude-mem/CAPTURE_BROKEN`, que descreve a última falha ao iniciar o worker.
 3. A causa mais comum é o Bun ausente ou fora do PATH (`which bun`). Instale conforme acima e reinicie o Claude Code.
 
-### 6.3 Checklist para um projeto novo
+### 6.3 Plugins do projeto
 
-1. Copiar `CLAUDE.md`, `.claude/agents/` e `.claude/commands/` (seção 2).
+| Plugin | Papel no kit |
+|---|---|
+| **frontend-design** | Skill carregada pelo `ui-designer`. O Design System do projeto e as regras do agente têm prioridade sobre ela. |
+| **code-simplifier** | Agente de clean code, opcional no fluxo Completo, antes do `tester`. |
+
+O `.claude/settings.json` declara os plugins, mas não os instala. Cada pessoa roda, na raiz do projeto:
+
+```bash
+claude plugin install frontend-design@claude-plugins-official --scope project
+claude plugin install code-simplifier@claude-plugins-official --scope project
+claude plugin list
+```
+
+Se o marketplace não for encontrado, rode antes `claude plugin marketplace add anthropics/claude-plugins-official`. Para usar em todos os projetos da máquina, troque por `--scope user`.
+
+**Fora do kit de propósito:**
+
+- **superpowers:** um hook injeta, em toda sessão, um fluxo próprio (brainstorming, planos, TDD, revisão) que concorre com o `/feature`.
+- **pr-review-toolkit:** repete o papel do `reviewer` e já inclui outro `code-simplifier`.
+- **typescript-lsp:** a navegação por símbolos já vem do Serena.
+
+### 6.4 Checklist para um projeto novo
+
+1. Copiar `CLAUDE.md`, `.claude/settings.json`, `.claude/agents/` e `.claude/commands/` (seção 2) e instalar os plugins (6.3).
 2. `claude mcp add serena ...` na raiz do projeto (6.1).
 3. Ajustar `language_servers` em `.serena/project.yml`.
 4. Pedir o onboarding do Serena e commitar `.serena/`.
